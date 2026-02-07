@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Valentine Week - Eight Days of Love</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;800&family=Poppins:wght@300;400;500;600&family=Dancing+Script:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #fefdfb 0%, #fdf2f2 50%, #fff1f2 100%);
+            min-height: 100vh;
+        }
+        .font-display {
+            font-family: 'Playfair Display', serif;
+        }
+        .font-script {
+            font-family: 'Dancing Script', cursive;
+        }
+        .day-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .day-card:hover:not(.locked) {
+            transform: translateY(-8px) scale(1.02);
+        }
+        .locked {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        .heart-float {
+            animation: float 6s ease-in-out infinite;
+            opacity: 0.15;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+        .pulse-soft {
+            animation: pulse-soft 2s ease-in-out infinite;
+        }
+        @keyframes pulse-soft {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+        ::selection {
+            background-color: rgba(251, 113, 133, 0.3);
+            color: rgb(159, 18, 57);
+        }
+    </style>
+</head>
+<body>
+    <div id="app"></div>
+
+    <script type="module">
+        // Valentine Days Configuration
+        const VALENTINE_DAYS = [
+            { id: 'rose', name: 'Rose Day', date: '2026-02-07', emoji: '🌹', description: 'A symbol of love and passion', color: 'from-rose-400 to-rose-500' },
+            { id: 'propose', name: 'Propose Day', date: '2026-02-08', emoji: '💍', description: 'Express your heart', color: 'from-rose-300 to-rose-400' },
+            { id: 'chocolate', name: 'Chocolate Day', date: '2026-02-09', emoji: '🍫', description: 'Sweet moments to share', color: 'from-amber-400 to-rose-400' },
+            { id: 'teddy', name: 'Teddy Day', date: '2026-02-10', emoji: '🧸', description: 'Cuddles and comfort', color: 'from-pink-300 to-pink-400' },
+            { id: 'promise', name: 'Promise Day', date: '2026-02-11', emoji: '🤝', description: 'Forever starts here', color: 'from-rose-200 to-rose-300' },
+            { id: 'hug', name: 'Hug Day', date: '2026-02-12', emoji: '🤗', description: 'Warmth and closeness', color: 'from-pink-200 to-pink-300' },
+            { id: 'kiss', name: 'Kiss Day', date: '2026-02-13', emoji: '💋', description: 'Sealed with a kiss', color: 'from-rose-400 to-rose-500' },
+            { id: 'valentine', name: "Valentine's Day", date: '2026-02-14', emoji: '❤️', description: 'Celebrate love together', color: 'from-rose-500 to-rose-600' }
+        ];
+
+        const DEV_MODE = true; // Set to false for production
+
+        function getDayStatus(dayDate) {
+            if (DEV_MODE) return 'unlocked';
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const targetDate = new Date(dayDate);
+            targetDate.setHours(0, 0, 0, 0);
+            if (targetDate > today) return 'locked';
+            if (targetDate < today) return 'past';
+            return 'unlocked';
+        }
+
+        function getDaysUntil(dayDate) {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const targetDate = new Date(dayDate);
+            targetDate.setHours(0, 0, 0, 0);
+            const diffTime = targetDate - today;
+            return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
+        }
+
+        function getCurrentDay() {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            return VALENTINE_DAYS.find(day => {
+                const dayDate = new Date(day.date);
+                dayDate.setHours(0, 0, 0, 0);
+                return dayDate.getTime() === today.getTime();
+            });
+        }
+
+        function renderHome() {
+            const currentDay = getCurrentDay();
+            const app = document.getElementById('app');
+            
+            app.innerHTML = `
+                <div class="min-h-screen relative overflow-hidden">
+                    <!-- Floating hearts background -->
+                    <div class="fixed inset-0 pointer-events-none overflow-hidden">
+                        ${Array.from({length: 12}, (_, i) => `
+                            <div class="heart-float absolute text-4xl text-rose-300" 
+                                 style="left: ${Math.random() * 100}%; top: ${Math.random() * 100}%; animation-delay: ${Math.random() * 5}s;">
+                                ❤
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    <!-- Content -->
+                    <div class="relative z-10 container mx-auto px-4 py-12 max-w-6xl">
+                        <!-- Header -->
+                        <div class="text-center mb-12 animate-fade-in">
+                            <h1 class="font-display text-6xl md:text-7xl font-bold text-rose-700 mb-4">
+                                Valentine Week
+                            </h1>
+                            <p class="font-script text-2xl md:text-3xl text-rose-500 mb-6">
+                                Eight days of love
+                            </p>
+                            ${currentDay ? `
+                                <div class="inline-block bg-white/80 backdrop-blur-sm px-6 py-3 rounded-full shadow-lg">
+                                    <p class="text-rose-600 font-medium">
+                                        Today is <span class="font-display font-semibold">${currentDay.name}</span> ${currentDay.emoji}
+                                    </p>
+                                </div>
+                            ` : ''}
+                        </div>
+
+                        <!-- Days Grid -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+                            ${VALENTINE_DAYS.map((day, index) => {
+                                const status = getDayStatus(day.date);
+                                const isLocked = status === 'locked';
+                                const daysUntil = getDaysUntil(day.date);
+                                
+                                return `
+                                    <div class="day-card ${isLocked ? 'locked' : ''} relative overflow-hidden rounded-2xl p-6 backdrop-blur-sm"
+                                         style="background: ${isLocked ? 'linear-gradient(135deg, rgba(254, 226, 226, 0.3), rgba(252, 231, 231, 0.3))' : 'linear-gradient(135deg, rgba(251, 113, 133, 0.1), rgba(251, 113, 133, 0.2))'}; animation-delay: ${index * 0.1}s;">
+                                        
+                                        ${isLocked ? `
+                                            <div class="absolute inset-0 backdrop-blur-[2px] flex items-center justify-center bg-white/20 z-10">
+                                                <div class="text-center">
+                                                    <div class="text-4xl mb-2">🔒</div>
+                                                    <p class="text-sm text-rose-600 font-medium">
+                                                        ${daysUntil === 1 ? 'Tomorrow' : `In ${daysUntil} days`}
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        ` : ''}
+
+                                        <div class="relative z-0">
+                                            <div class="text-5xl mb-3">${day.emoji}</div>
+                                            <h3 class="font-display text-2xl font-semibold text-rose-800 mb-2">
+                                                ${day.name}
+                                            </h3>
+                                            <p class="text-sm text-rose-600/80 mb-3">
+                                                ${formatDate(day.date)}
+                                            </p>
+                                            <p class="text-sm text-rose-700/70 italic">
+                                                ${day.description}
+                                            </p>
+
+                                            ${status === 'unlocked' ? `
+                                                <div class="absolute top-4 right-4 w-3 h-3 bg-rose-500 rounded-full pulse-soft"></div>
+                                            ` : ''}
+                                        </div>
+
+                                        <div class="absolute inset-0 bg-gradient-to-br ${day.color} opacity-10 -z-10"></div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+
+                        <!-- Footer -->
+                        <footer class="text-center text-rose-400 text-sm">
+                            <p class="font-script text-lg mb-2">Made with ❤️</p>
+                            <p class="text-xs text-rose-300">
+                                Each day unlocks at midnight • Come back tomorrow
+                            </p>
+                            ${DEV_MODE ? `
+                                <p class="text-xs text-amber-600 mt-2 font-semibold">
+                                    🚧 DEV MODE: All days unlocked for testing
+                                </p>
+                            ` : ''}
+                        </footer>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Initial render
+        renderHome();
+
+        // Add some CSS animations
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes fade-in {
+                from { opacity: 0; transform: translateY(-10px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+            .animate-fade-in {
+                animation: fade-in 0.6s ease-out;
+            }
+            .day-card {
+                animation: fade-in 0.5s ease-out forwards;
+                opacity: 0;
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
